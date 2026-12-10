@@ -38,8 +38,19 @@ export const STACK_NODES: StackNode[] = [
     experience: "6+ YRS // PRODUCTION UI",
     detail:
       "Contrubuted to Classic Vacations Group Booking UI, TBO Sightseeing/Transfers/Car/Rail products , Gantt Chart upgrades in Resource Scheduling at SAP Enterprise Asset Management",
-    positionClass: "top-6 -left-4 sm:-left-10",
-    leaderCoords: { x1: 120, y1: 105, x2: 46, y2: 72 },
+    positionClass: "top-6 -left-5 sm:-left-12",
+    leaderCoords: { x1: 112, y1: 102, x2: 40, y2: 68 },
+  },
+  {
+    id: "java",
+    name: "Java",
+    shortCode: "JAV",
+    accent: "#fb923c",
+    experience: "5+ YRS // ENTERPRISE BACKEND",
+    detail:
+      "Core backend engineering for Plex and SAP Concur microservices, fault-tolerant REST services, and automated quality gates.",
+    positionClass: "top-1/2 -left-6 sm:-left-14 -translate-y-1/2",
+    leaderCoords: { x1: 92, y1: 180, x2: 24, y2: 180 },
   },
   {
     id: "nextjs",
@@ -49,8 +60,30 @@ export const STACK_NODES: StackNode[] = [
     experience: "4+ YRS // SSR & APP ROUTER",
     detail:
       "Built high-throughput booking frameworks, multi-segment search funnels, and TradeAstra telemetry dashboards.",
-    positionClass: "bottom-8 -left-2 sm:-left-8",
-    leaderCoords: { x1: 125, y1: 235, x2: 52, y2: 266 },
+    positionClass: "bottom-7 -left-3 sm:-left-10",
+    leaderCoords: { x1: 118, y1: 248, x2: 44, y2: 280 },
+  },
+  {
+    id: "mongodb",
+    name: "MongoDB",
+    shortCode: "MDB",
+    accent: "#22c55e",
+    experience: "NOSQL // DOCUMENT STORES",
+    detail:
+      "Designed flexible conversation, CRM lead, and webhook event schemas for BizWapp and high-throughput Node.js services.",
+    positionClass: "-top-3 left-1/2 -translate-x-1/2",
+    leaderCoords: { x1: 180, y1: 86, x2: 180, y2: 26 },
+  },
+  {
+    id: "sql",
+    name: "SQL",
+    shortCode: "SQL",
+    accent: "#38bdf8",
+    experience: "RELATIONAL DATA & TUNING",
+    detail:
+      "Transactional booking ledgers, receipts schemas, query optimization, and enterprise reporting across SAP & travel-tech.",
+    positionClass: "-bottom-3 left-1/2 -translate-x-1/2",
+    leaderCoords: { x1: 180, y1: 274, x2: 180, y2: 334 },
   },
   {
     id: "nodejs",
@@ -60,8 +93,8 @@ export const STACK_NODES: StackNode[] = [
     experience: "5+ YRS // EVENT-DRIVEN APIS",
     detail:
       "Engineered WhatsApp webhook orchestration for BizWapp, BFF layers, and resilient supplier integration bridges.",
-    positionClass: "top-4 -right-3 sm:-right-8",
-    leaderCoords: { x1: 245, y1: 96, x2: 312, y2: 64 },
+    positionClass: "top-5 -right-4 sm:-right-10",
+    leaderCoords: { x1: 246, y1: 98, x2: 316, y2: 64 },
   },
   {
     id: "springboot",
@@ -71,8 +104,8 @@ export const STACK_NODES: StackNode[] = [
     experience: "5 YRS // SAP CONCUR MICROSERVICES",
     detail:
       "Delivered backend stability, CI/CD quality gates, and 103 features across Classic Vacations & SAP Concur Receipts microservices.",
-    positionClass: "top-1/2 -right-6 sm:-right-14 -translate-y-1/2",
-    leaderCoords: { x1: 268, y1: 170, x2: 334, y2: 170 },
+    positionClass: "top-1/2 -right-7 sm:-right-16 -translate-y-1/2",
+    leaderCoords: { x1: 268, y1: 180, x2: 338, y2: 180 },
   },
   {
     id: "aws",
@@ -82,8 +115,8 @@ export const STACK_NODES: StackNode[] = [
     experience: "CLOUD & COST OPTIMIZATION",
     detail:
       "Production cloud infrastructure, CloudWatch logging cost optimization, and multi-region release automation.",
-    positionClass: "bottom-4 -right-2 sm:-right-6",
-    leaderCoords: { x1: 242, y1: 246, x2: 310, y2: 278 },
+    positionClass: "bottom-6 -right-3 sm:-right-8",
+    leaderCoords: { x1: 242, y1: 250, x2: 312, y2: 284 },
   },
 ];
 

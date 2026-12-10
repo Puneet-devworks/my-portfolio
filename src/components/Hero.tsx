@@ -61,6 +61,34 @@ function TechNodeBadge({ id }: { id: string }) {
           <path d="M5 15c6 3.5 15 3.5 22-.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       );
+    case "mongodb":
+      return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4 text-emerald-400" fill="none" aria-hidden="true">
+          <path
+            d="M12 2.5C15.8 7 17.5 11.2 15.8 15.5 14.8 17.8 13.1 19 12 19.6 10.9 19 9.2 17.8 8.2 15.5 6.5 11.2 8.2 7 12 2.5Z"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path d="M12 9v12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "sql":
+      return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4 text-sky-400" fill="none" aria-hidden="true">
+          <ellipse cx="12" cy="6.5" rx="7.5" ry="3" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M4.5 6.5v5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-5" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M4.5 11.5v5c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-5" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      );
+    case "java":
+      return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4 text-orange-400" fill="none" aria-hidden="true">
+          <path d="M5 12h10v4a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-4Z" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M15 13h2.2a2 2 0 0 1 0 4H15" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M8.5 8.5c-.8-1.3.8-2.2 0-3.5M12 8.5c-.8-1.3.8-2.2 0-3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      );
     default:
       return <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" />;
   }
@@ -280,7 +308,7 @@ export function Hero({ hudMode }: HeroProps) {
             {activeNode && (
               <div
                 role="status"
-                className={`absolute -bottom-6 left-1/2 z-30 w-72 -translate-x-1/2 rounded-xl border p-3 text-left shadow-2xl backdrop-blur-xl transition-all sm:w-80 ${
+                className={`absolute -bottom-20 left-1/2 z-30 w-72 -translate-x-1/2 rounded-xl border p-3 text-left shadow-2xl backdrop-blur-xl transition-all sm:w-80 ${
                   hudMode
                     ? "border-sky-400/70 bg-[#07101c]/95 shadow-[0_0_24px_rgba(56,189,248,0.28)]"
                     : "border-slate-700 bg-slate-900/95"
