@@ -155,11 +155,11 @@ export function JarvisChat({
 
     let timer: ReturnType<typeof setTimeout>;
     if (bubblePhase === "logo") {
-      timer = setTimeout(() => setBubblePhase("fly-to-label"), 2400);
+      timer = setTimeout(() => setBubblePhase("fly-to-label"), 8000);
     } else if (bubblePhase === "fly-to-label") {
       timer = setTimeout(() => setBubblePhase("label"), 900);
     } else if (bubblePhase === "label") {
-      timer = setTimeout(() => setBubblePhase("fly-to-logo"), 2400);
+      timer = setTimeout(() => setBubblePhase("fly-to-logo"), 4000);
     } else {
       timer = setTimeout(() => setBubblePhase("logo"), 900);
     }

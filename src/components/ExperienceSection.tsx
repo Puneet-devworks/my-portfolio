@@ -174,17 +174,57 @@ export function ExperienceSection({ hudMode, highlightedSectionId }: ExperienceS
                 </div>
               </div>
 
-              <ul className="mt-4 space-y-2">
-                {exp.bullets.map((bullet) => (
-                  <li
-                    key={bullet}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-300"
-                  >
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
-                    <span>{bullet}</span>
-                  </li>
-                ))}
-              </ul>
+              {exp.subRoles && exp.subRoles.length > 0 ? (
+                <div className="mt-4 space-y-4">
+                  {exp.subRoles.map((sub) => (
+                    <div
+                      key={sub.organization}
+                      className={`rounded-lg border p-4 ${
+                        hudMode
+                          ? "border-sky-500/25 bg-sky-950/20"
+                          : "border-slate-800/80 bg-slate-950/50"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                          <h4 className="text-sm font-semibold text-white">
+                            {sub.organization}
+                          </h4>
+                          <p className="text-xs font-medium text-sky-300/90">
+                            {sub.unit}
+                          </p>
+                        </div>
+                        <span className="font-mono text-[11px] text-slate-400">
+                          {sub.period}
+                        </span>
+                      </div>
+                      <ul className="mt-2.5 space-y-1.5">
+                        {sub.bullets.map((bullet) => (
+                          <li
+                            key={bullet}
+                            className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-300"
+                          >
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <ul className="mt-4 space-y-2">
+                  {exp.bullets.map((bullet) => (
+                    <li
+                      key={bullet}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-300"
+                    >
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {exp.tech.map((t) => (

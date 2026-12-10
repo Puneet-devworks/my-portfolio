@@ -245,7 +245,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: "bizwapp",
-    title: "BIZWAPP",
+    title: "BizWapp",
     subtitle: "Open-Source WhatsApp CRM & Automation",
     badge: "Open-Source",
     badgeVariant: "emerald",
@@ -301,6 +301,13 @@ export const PROJECTS: ProjectItem[] = [
   },
 ];
 
+export interface ExperienceSubRole {
+  organization: string;
+  unit: string;
+  period: string;
+  bullets: string[];
+}
+
 export interface ExperienceItem {
   id: string;
   anchorId: string;
@@ -311,6 +318,7 @@ export interface ExperienceItem {
   location: string;
   badge?: string;
   bullets: string[];
+  subRoles?: ExperienceSubRole[];
   tech: string[];
 }
 
@@ -357,11 +365,40 @@ export const EXPERIENCES: ExperienceItem[] = [
     location: "Bangalore, IN",
     badge: "103 Features",
     bullets: [
-      "Engineered Concur Receipts microservices in Java and Spring Boot, improving service stability and strengthening CI/CD quality gates.",
-      "Delivered 103 features and led the resource scheduling UI team (JavaScript & SAP UI5 SDK) for 6 months while resolving critical customer incidents.",
-      "Built JIT/JIS logistics integrations for spare-parts data exchange and maintained ABAP reports and RFC integration modules.",
+      "Engineered Concur Receipts microservices in Java and Spring Boot, led RSH-EAM SAP UI5 development (103 features), and built Daimler JIT/JIS OOABAP & RFC integrations.",
     ],
-    tech: ["Java", "Spring Boot", "SAP UI5", "CI/CD", "ABAP / RFC"],
+    subRoles: [
+      {
+        organization: "SAP Intelligent Spend and Business Network: SAP Concur",
+        unit: "Concur Spend Engineering: Receipts",
+        period: "Feb 2023 – Jul 2023",
+        bullets: [
+          "Remediated daily security vulnerability scan findings and maintained production Java/Spring Boot microservices for enterprise receipt processing.",
+          "Strengthened CI/CD pipelines by tightening automated quality gates, expanding test coverage, and accelerating release validation.",
+          "Improved backend service stability and production readiness by resolving defects and streamlining microservice behavior.",
+        ],
+      },
+      {
+        organization: "SAP Customer Innovation and Maintenance: RSH-EAM",
+        unit: "Resource Scheduling for Maintenance Planners",
+        period: "Apr 2020 – Jan 2023",
+        bullets: [
+          "Engineered and reviewed 103 production features across multiple releases using JavaScript and SAP UI5 SDK, delivering priority SAP Notes on schedule.",
+          "Led UI development for 6 months while driving end-to-end resolution of high-priority customer incidents.",
+          "Built technical PoCs to elevate developer experience, scheduling UI responsiveness, and customer UX.",
+        ],
+      },
+      {
+        organization: "SAP Innovative Business Solutions: Daimler (Mercedes-Benz)",
+        unit: "JIS Implementation",
+        period: "Aug 2018 – Nov 2019",
+        bullets: [
+          "Maintained mission-critical ABAP enterprise reports supporting JIT/JIS spare-parts data exchange and plant logistics workflows.",
+          "Developed modular OOABAP and RFC-based integrations to ensure reliable cross-system enterprise synchronization.",
+        ],
+      },
+    ],
+    tech: ["Java", "Spring Boot", "SAP UI5", "CI/CD", "OOABAP / RFC"],
   },
 ];
 
@@ -454,8 +491,8 @@ export const CAREER_WAYPOINTS: CareerWaypoint[] = [
   },
   {
     id: "projects",
-    year: "BUILD",
-    shortTitle: "BIZWAPP & BITBOT",
+    year: "PROJECTS",
+    shortTitle: "BizWapp & TradeAstra",
     title: "SIDE PROJECTS · BIZWAPP & TRADEASTRA",
     role: "Open-Source WhatsApp CRM & Delta Exchange Trading Bot",
     badge: "OPEN-SOURCE | REAL-TIME TELEMETRY",
