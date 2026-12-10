@@ -1,0 +1,127 @@
+import { Briefcase, Calendar, MapPin } from "lucide-react";
+import { EXPERIENCES } from "@/data/portfolio";
+
+interface ExperienceSectionProps {
+  hudMode: boolean;
+  highlightedSectionId?: string | null;
+}
+
+export function ExperienceSection({ hudMode, highlightedSectionId }: ExperienceSectionProps) {
+  return (
+    <section
+      id="experience"
+      className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 sm:py-16"
+    >
+      <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <p
+            className={`font-mono text-xs font-semibold tracking-[0.2em] uppercase ${
+              hudMode ? "text-sky-400" : "text-slate-400"
+            }`}
+          >
+            EXPERIENCE
+          </p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            8+ Years of Engineering Impact
+          </h2>
+        </div>
+        {hudMode && (
+          <span className="font-mono text-xs text-amber-400">
+            [ CHRONOLOGY // TBO.COM → CLASSIC VACATIONS → SAP LABS ]
+          </span>
+        )}
+      </div>
+
+      <div className="relative space-y-6 pl-6 before:absolute before:top-2 before:bottom-2 before:left-[9px] before:w-[2px] before:bg-gradient-to-b before:from-sky-400 before:via-blue-500/50 before:to-slate-800 sm:pl-8">
+        {EXPERIENCES.map((exp) => {
+          const isHighlighted = highlightedSectionId === exp.anchorId;
+          return (
+            <div
+              key={exp.id}
+              id={exp.anchorId}
+              className={`relative scroll-mt-24 rounded-xl border p-6 transition-all duration-300 ${
+                isHighlighted
+                  ? "border-amber-400 bg-amber-500/10 shadow-[0_0_28px_rgba(245,158,11,0.22)]"
+                  : hudMode
+                    ? "border-sky-500/35 bg-[#08111e]/85 hover:border-sky-400/70"
+                    : "border-slate-800/90 bg-slate-900/50 hover:border-slate-700"
+              }`}
+            >
+              {/* Timeline Dot */}
+              <span
+                className={`absolute top-7 -left-[22px] h-3.5 w-3.5 rounded-full border-2 sm:-left-[30px] ${
+                  hudMode
+                    ? "border-sky-300 bg-[#070b12] shadow-[0_0_10px_#38bdf8]"
+                    : "border-blue-400 bg-[#0b0f17]"
+                }`}
+              />
+
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h3 className="text-lg font-bold tracking-tight text-white">
+                      {exp.company}
+                    </h3>
+                    {exp.badge && (
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
+                          hudMode
+                            ? "border-amber-400/50 bg-amber-500/15 text-amber-300"
+                            : "border-blue-500/30 bg-blue-500/10 text-blue-300"
+                        }`}
+                      >
+                        {exp.badge}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 flex items-center gap-2 text-sm font-medium text-sky-300">
+                    <Briefcase className="h-3.5 w-3.5" />
+                    <span>{exp.role}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5 text-slate-500" />
+                    {exp.period}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-slate-500" />
+                    {exp.location}
+                  </span>
+                </div>
+              </div>
+
+              <ul className="mt-4 space-y-2">
+                {exp.bullets.map((bullet) => (
+                  <li
+                    key={bullet}
+                    className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-300"
+                  >
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {exp.tech.map((t) => (
+                  <span
+                    key={t}
+                    className={`rounded-md border px-2 py-0.5 text-xs font-medium ${
+                      hudMode
+                        ? "border-sky-500/30 bg-sky-950/40 text-sky-200"
+                        : "border-slate-700/80 bg-slate-800/70 text-slate-300"
+                    }`}
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

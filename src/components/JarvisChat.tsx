@@ -1,0 +1,529 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  Bot,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  Loader2,
+  Mail,
+  MessageSquare,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { PROFILE } from "@/data/portfolio";
+import {
+  INITIAL_INTAKE_DRAFT,
+  JARVIS_INITIAL_GREETING,
+  JARVIS_QUICK_PROMPTS,
+  processJarvisTurn,
+  startOpportunityIntake,
+  type IntakeDraft,
+  type JarvisAction,
+  type JarvisActionType,
+} from "@/lib/jarvisBrain";
+import {
+  buildMailtoFallbackUrl,
+  sendOpportunityViaResend,
+  type OpportunityBriefPayload,
+} from "@/lib/sendViaResend";
+
+interface ChatMessage {
+  id: string;
+  role: "jarvis" | "user";
+  text: string;
+  bullets?: string[];
+  actions?: JarvisAction[];
+  quickChoices?: string[];
+  briefPreview?: OpportunityBriefPayload;
+  mailtoFallback?: string;
+}
+
+interface JarvisChatProps {
+  hudMode: boolean;
+  open: boolean;
+  onToggleOpen: () => void;
+  onCopyEmail: () => void;
+  onJumpToSection: (sectionId: string) => void;
+}
+
+export function JarvisChat({
+  hudMode,
+  open,
+  onToggleOpen,
+  onCopyEmail,
+  onJumpToSection,
+}: JarvisChatProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: "init",
+      role: "jarvis",
+      ...JARVIS_INITIAL_GREETING,
+    },
+  ]);
+  const [draft, setDraft] = useState<IntakeDraft>(INITIAL_INTAKE_DRAFT);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const endRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      endRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, open, sending]);
+
+  const dispatchBrief = async (brief: OpportunityBriefPayload) => {
+    if (sending) return;
+    setSending(true);
+    const result = await sendOpportunityViaResend(brief);
+    setSending(false);
+
+    if (result.status === "sent") {
+      setDraft(INITIAL_INTAKE_DRAFT);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `j-sent-${Date.now()}`,
+          role: "jarvis",
+          text: `Your brief has been sent directly to Puneet Tiwari (${PROFILE.email}) via Resend. Thank you, ${brief.senderName} — Puneet will review your notes and reply to ${brief.senderEmail} soon.`,
+          actions: [{ label: "Download Resume", type: "download-resume" }],
+        },
+      ]);
+      return;
+    }
+
+    if (result.status === "missing_endpoint") {
+      const mailtoUrl = buildMailtoFallbackUrl(brief);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `j-fallback-${Date.now()}`,
+          role: "jarvis",
+          text: "Your brief is ready, but the Resend relay endpoint (NEXT_PUBLIC_RESEND_ENDPOINT) is not configured in this environment yet. You can send the exact brief using your email app below, or configure the Resend relay worker in workers/resend-relay.ts.",
+          mailtoFallback: mailtoUrl,
+          actions: [{ label: "Copy Email", type: "copy-email" }],
+        },
+      ]);
+      return;
+    }
+
+    const mailtoUrl = buildMailtoFallbackUrl(brief);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `j-err-${Date.now()}`,
+        role: "jarvis",
+        text: `Resend dispatch returned an error (${result.message}). You can retry or send the prepared brief directly via your email app:`,
+        mailtoFallback: mailtoUrl,
+        actions: [{ label: "Send to Puneet via Resend", type: "send-brief" }],
+      },
+    ]);
+  };
+
+  const sendMessage = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || sending) return;
+
+    const userMsg: ChatMessage = {
+      id: `u-${Date.now()}`,
+      role: "user",
+      text: trimmed,
+    };
+
+    const { nextDraft, reply } = processJarvisTurn(trimmed, draft);
+    setDraft(nextDraft);
+
+    const botMsg: ChatMessage = {
+      id: `j-${Date.now() + 1}`,
+      role: "jarvis",
+      ...reply,
+    };
+
+    setMessages((prev) => [...prev, userMsg, botMsg]);
+    setInput("");
+
+    // If user typed "send" / "yes" at confirm_send stage, auto-dispatch immediately
+    if (
+      draft.stage === "confirm_send" &&
+      /^(send|yes|confirm|submit|ok|go ahead)\b/i.test(trimmed) &&
+      reply.briefPreview
+    ) {
+      void dispatchBrief(reply.briefPreview);
+    }
+  };
+
+  const handleAction = (type: JarvisActionType) => {
+    switch (type) {
+      case "copy-email":
+        onCopyEmail();
+        break;
+      case "download-resume": {
+        const a = document.createElement("a");
+        a.href = PROFILE.resumePath;
+        a.download = "Puneet_Tiwari_Resume.pdf";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        break;
+      }
+      case "start-intake": {
+        const { nextDraft, reply } = startOpportunityIntake();
+        setDraft(nextDraft);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `j-intake-${Date.now()}`,
+            role: "jarvis",
+            ...reply,
+          },
+        ]);
+        break;
+      }
+      case "send-brief": {
+        if (!draft.senderEmail || !draft.scopeNotes) return;
+        void dispatchBrief({
+          senderName: draft.senderName,
+          senderEmail: draft.senderEmail,
+          opportunityType: draft.opportunityType || "Work Opportunity",
+          scopeNotes: draft.scopeNotes,
+          clarifications: draft.clarifications,
+        });
+        break;
+      }
+      case "edit-brief": {
+        setDraft((prev) => ({ ...prev, stage: "awaiting_clarification" }));
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `j-edit-${Date.now()}`,
+            role: "jarvis",
+            text: "Sure — type any additional requirements, timeline notes, or links you'd like me to attach to the brief.",
+          },
+        ]);
+        break;
+      }
+      case "cancel-intake": {
+        setDraft(INITIAL_INTAKE_DRAFT);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `j-cancel-${Date.now()}`,
+            role: "jarvis",
+            text: "Intake cancelled. Feel free to ask about Puneet's work, AI/RAG systems, or start an inquiry anytime.",
+          },
+        ]);
+        break;
+      }
+      case "jump-work":
+        onJumpToSection("work");
+        break;
+      case "jump-experience":
+        onJumpToSection("experience");
+        break;
+      case "jump-skills":
+        onJumpToSection("skills");
+        break;
+      case "jump-contact":
+        onJumpToSection("contact");
+        break;
+    }
+  };
+
+  const inputPlaceholder =
+    draft.stage === "awaiting_type"
+      ? "Type opportunity type or pick an option above..."
+      : draft.stage === "awaiting_scope"
+        ? "Describe your project, role, stack or goals..."
+        : draft.stage === "awaiting_clarification"
+          ? "Add timeline, stack, or engagement details..."
+          : draft.stage === "awaiting_contact"
+            ? "Enter your Name & Email (e.g. Alex, alex@company.com)"
+            : "Ask about AI/RAG, experience, or discuss a role...";
+
+  return (
+    <>
+      {/* Floating Chat Trigger Pill */}
+      <button
+        type="button"
+        onClick={onToggleOpen}
+        aria-expanded={open}
+        aria-label="Toggle J.A.R.V.I.S. Portfolio Assistant"
+        className={`fixed right-4 z-40 inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold shadow-2xl backdrop-blur-xl transition-all hover:scale-[1.03] ${
+          hudMode ? "bottom-14" : "bottom-5"
+        } ${
+          hudMode
+            ? "border-sky-400 bg-[#071424]/95 text-sky-100 shadow-[0_0_24px_rgba(56,189,248,0.35)]"
+            : "border-slate-700 bg-slate-900/95 text-white hover:border-blue-500"
+        }`}
+      >
+        <span
+          className={`flex h-6 w-6 items-center justify-center rounded-full ${
+            hudMode ? "bg-sky-500/20 text-sky-300" : "bg-blue-600/20 text-blue-400"
+          }`}
+        >
+          {open ? <X className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
+        </span>
+        <span className="font-mono tracking-wide">
+          {open ? "Close J.A.R.V.I.S." : "Ask J.A.R.V.I.S."}
+        </span>
+        {!open && (
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+        )}
+      </button>
+
+      {/* Expandable Chat Panel */}
+      {open && (
+        <aside
+          aria-label="J.A.R.V.I.S. Assistant Chat"
+          className={`fixed right-4 z-40 flex h-[min(540px,76vh)] w-[min(410px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border shadow-2xl backdrop-blur-xl ${
+            hudMode ? "bottom-28" : "bottom-20"
+          } ${
+            hudMode
+              ? "border-sky-400/60 bg-[#06101d]/95 shadow-[0_0_40px_rgba(56,189,248,0.25)]"
+              : "border-slate-700/90 bg-[#0d1420]/95"
+          }`}
+        >
+          {/* Header */}
+          <div
+            className={`flex items-center justify-between border-b px-4 py-3 ${
+              hudMode
+                ? "border-sky-500/30 bg-sky-950/35"
+                : "border-slate-800 bg-slate-900/80"
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <div
+                className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                  hudMode
+                    ? "border-sky-400/60 bg-sky-500/15 text-sky-300"
+                    : "border-blue-500/40 bg-blue-500/10 text-blue-400"
+                }`}
+              >
+                <Sparkles className="h-4 w-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-white">
+                  <span>J.A.R.V.I.S. ASSISTANT</span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  {draft.stage === "idle"
+                    ? "Full-Stack · AI, RAG & Agentic Systems"
+                    : "Opportunity Intake · Taking Notes for Puneet"}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onToggleOpen}
+              className="rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              aria-label="Minimize J.A.R.V.I.S. Assistant"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Active Intake Progress Pill */}
+          {draft.stage !== "idle" && (
+            <div className="flex items-center justify-between border-b border-amber-500/25 bg-amber-500/10 px-4 py-1.5 font-mono text-[10px] text-amber-200">
+              <span>
+                INTAKE ACTIVE //{" "}
+                {draft.opportunityType ? draft.opportunityType.toUpperCase() : "SCOPING"}
+              </span>
+              <button
+                type="button"
+                onClick={() => handleAction("cancel-intake")}
+                className="text-amber-300 underline hover:text-white"
+              >
+                Reset
+              </button>
+            </div>
+          )}
+
+          {/* Messages */}
+          <div className="flex-1 space-y-3 overflow-y-auto p-4 text-xs">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex flex-col ${
+                  msg.role === "user" ? "items-end" : "items-start"
+                }`}
+              >
+                <div
+                  className={`max-w-[92%] rounded-xl px-3.5 py-2.5 leading-relaxed ${
+                    msg.role === "user"
+                      ? hudMode
+                        ? "border border-amber-400/50 bg-amber-500/15 text-amber-100"
+                        : "bg-blue-600 text-white"
+                      : hudMode
+                        ? "border border-sky-500/35 bg-sky-950/35 text-slate-200"
+                        : "border border-slate-800 bg-slate-900/90 text-slate-200"
+                  }`}
+                >
+                  <p>{msg.text}</p>
+
+                  {msg.bullets && msg.bullets.length > 0 && (
+                    <ul className="mt-2 space-y-1.5 border-t border-slate-700/60 pt-2">
+                      {msg.bullets.map((b) => (
+                        <li
+                          key={b}
+                          className="flex items-start gap-1.5 text-[11px] text-slate-300"
+                        >
+                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sky-400" />
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {/* Clarified Opportunity Brief Card */}
+                  {msg.briefPreview && (
+                    <div className="mt-2.5 rounded-lg border border-sky-400/40 bg-slate-950/80 p-3 text-[11px]">
+                      <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold text-amber-300 uppercase">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>Clarified Brief → {PROFILE.email}</span>
+                      </div>
+                      <div className="space-y-1 text-slate-300">
+                        <p>
+                          <strong className="text-white">Type:</strong>{" "}
+                          {msg.briefPreview.opportunityType}
+                        </p>
+                        <p>
+                          <strong className="text-white">From:</strong>{" "}
+                          {msg.briefPreview.senderName} ({msg.briefPreview.senderEmail})
+                        </p>
+                        <p>
+                          <strong className="text-white">Requirements:</strong>{" "}
+                          {msg.briefPreview.scopeNotes}
+                        </p>
+                        {msg.briefPreview.clarifications &&
+                          msg.briefPreview.clarifications.length > 0 && (
+                            <p>
+                              <strong className="text-white">Notes:</strong>{" "}
+                              {msg.briefPreview.clarifications.join(" · ")}
+                            </p>
+                          )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Quick-Choice Pills inside Bot Bubble */}
+                  {msg.quickChoices && msg.quickChoices.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {msg.quickChoices.map((choice) => (
+                        <button
+                          key={choice}
+                          type="button"
+                          onClick={() => sendMessage(choice)}
+                          className="rounded-md border border-amber-400/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-200 transition-colors hover:bg-amber-500/20"
+                        >
+                          {choice}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Mailto Fallback Button if Resend Endpoint Not Set */}
+                  {msg.mailtoFallback && (
+                    <div className="mt-2.5">
+                      <a
+                        href={msg.mailtoFallback}
+                        className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 font-mono text-[11px] font-semibold text-white hover:bg-blue-500"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        <span>Open Prepared Email App</span>
+                      </a>
+                    </div>
+                  )}
+
+                  {/* Action Buttons */}
+                  {msg.actions && msg.actions.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {msg.actions.map((act) => (
+                        <button
+                          key={act.label}
+                          type="button"
+                          disabled={sending && act.type === "send-brief"}
+                          onClick={() => handleAction(act.type)}
+                          className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 font-mono text-[10px] font-semibold transition-colors ${
+                            act.type === "send-brief"
+                              ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30"
+                              : "border-sky-400/40 bg-sky-500/10 text-sky-200 hover:bg-sky-500/25"
+                          }`}
+                        >
+                          {act.type === "send-brief" &&
+                            (sending ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Send className="h-3 w-3" />
+                            ))}
+                          {act.type === "copy-email" && <Copy className="h-3 w-3" />}
+                          {act.type === "download-resume" && <Download className="h-3 w-3" />}
+                          {act.type.startsWith("jump-") && <ExternalLink className="h-3 w-3" />}
+                          <span>
+                            {sending && act.type === "send-brief" ? "Sending..." : act.label}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+            <div ref={endRef} />
+          </div>
+
+          {/* Quick Prompt Chips (shown when idle) */}
+          {draft.stage === "idle" && (
+            <div className="flex gap-1.5 overflow-x-auto border-t border-slate-800/80 px-3 py-2">
+              {JARVIS_QUICK_PROMPTS.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  onClick={() => sendMessage(prompt)}
+                  className="shrink-0 rounded-full border border-slate-700/80 bg-slate-900/80 px-2.5 py-1 text-[11px] text-slate-300 transition-colors hover:border-sky-400 hover:text-sky-200"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Input Bar */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendMessage(input);
+            }}
+            className="flex items-center gap-2 border-t border-slate-800 bg-slate-950/70 px-3 py-2.5"
+          >
+            <MessageSquare className="h-4 w-4 shrink-0 text-slate-500" />
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={inputPlaceholder}
+              className="flex-1 bg-transparent text-xs text-white placeholder-slate-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!input.trim() || sending}
+              aria-label="Send message"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/20 text-sky-300 transition-colors hover:bg-sky-500/35 disabled:opacity-40"
+            >
+              {sending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
+            </button>
+          </form>
+        </aside>
+      )}
+    </>
+  );
+}
