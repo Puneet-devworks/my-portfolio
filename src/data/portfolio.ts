@@ -11,7 +11,7 @@ export const PROFILE = {
   resumePath: `${BASE_PATH}/Puneet_Tiwari_Resume.pdf`,
   photoPath: `${BASE_PATH}/me.jpg`,
   photoPlaceholderPath: `${BASE_PATH}/me-placeholder.svg`,
-  defaultBadge: "Hi! 👋🏼 I'm Puneet Tiwari",
+  defaultBadge: "Senior Full-Stack Engineer",
   hudBadge: "PROTOCOL ACTIVE · Puneet Tiwari · Software Engineer",
   headline: "I architect scalable & resilient full-stack platforms, microservices, and AI-driven systems for travel, fintech, and enterprise domains.",
   summary:
