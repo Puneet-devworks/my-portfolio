@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { BASE_PATH } from "@/data/portfolio";
 import "./globals.css";
 
 const inter = Inter({
@@ -16,6 +17,9 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Puneet Tiwari — Full Stack Developer | AI, RAG, Agentic Systems & Travel-Tech",
+  icons: {
+    icon: `${BASE_PATH}/favicon.ico`,
+  },
   description:
     "Portfolio of Puneet Tiwari — Full Stack Developer with 8+ years of experience architecting scalable booking engines, enterprise microservices, and AI, RAG & Agentic Systems at TBO.COM, Classic Vacations, and SAP Labs.",
   keywords: [
