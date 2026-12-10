@@ -126,16 +126,21 @@ export function EducationContactFooter({
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-[3fr_2fr]">
-              <button
-                type="button"
-                onClick={() => copyValue(PROFILE.email, "email")}
-                className="flex items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-slate-950/70 px-3.5 py-2.5 text-left text-xs transition-colors hover:border-sky-400"
-              >
-                <span className="flex items-center gap-2 truncate text-slate-200">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-slate-950/70 px-3.5 py-2.5 text-xs transition-colors hover:border-sky-400">
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  title="Open in Email App"
+                  className="flex min-w-0 flex-1 items-center gap-2 truncate text-slate-200 transition-colors hover:text-sky-300"
+                >
                   <Mail className="h-4 w-4 shrink-0 text-sky-400" />
                   <span className="truncate font-mono">{PROFILE.email}</span>
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-sky-400">
+                </a>
+                <button
+                  type="button"
+                  onClick={() => copyValue(PROFILE.email, "email")}
+                  title="Copy Email"
+                  className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[11px] text-sky-400 transition-colors hover:bg-sky-500/15"
+                >
                   {copiedField === "email" ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-emerald-400" />
@@ -147,19 +152,24 @@ export function EducationContactFooter({
                       <span>Copy</span>
                     </>
                   )}
-                </span>
-              </button>
+                </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => copyValue(PROFILE.phone, "phone")}
-                className="flex items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-slate-950/70 px-3.5 py-2.5 text-left text-xs transition-colors hover:border-sky-400"
-              >
-                <span className="flex items-center gap-2 truncate text-slate-200">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-slate-950/70 px-3.5 py-2.5 text-xs transition-colors hover:border-sky-400">
+                <a
+                  href={`tel:${PROFILE.phone.replace(/\s+/g, "")}`}
+                  title="Open in Phone / Caller App"
+                  className="flex min-w-0 flex-1 items-center gap-2 truncate text-slate-200 transition-colors hover:text-sky-300"
+                >
                   <Phone className="h-4 w-4 shrink-0 text-sky-400" />
-                  <span className="font-mono">{PROFILE.phone}</span>
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-sky-400">
+                  <span className="truncate font-mono">{PROFILE.phone}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => copyValue(PROFILE.phone, "phone")}
+                  title="Copy Phone Number"
+                  className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[11px] text-sky-400 transition-colors hover:bg-sky-500/15"
+                >
                   {copiedField === "phone" ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-emerald-400" />
@@ -171,8 +181,8 @@ export function EducationContactFooter({
                       <span>Copy</span>
                     </>
                   )}
-                </span>
-              </button>
+                </button>
+              </div>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">

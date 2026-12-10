@@ -157,11 +157,11 @@ export function JarvisChat({
     if (bubblePhase === "logo") {
       timer = setTimeout(() => setBubblePhase("fly-to-label"), 2400);
     } else if (bubblePhase === "fly-to-label") {
-      timer = setTimeout(() => setBubblePhase("label"), 2000);
+      timer = setTimeout(() => setBubblePhase("label"), 900);
     } else if (bubblePhase === "label") {
       timer = setTimeout(() => setBubblePhase("fly-to-logo"), 2400);
     } else {
-      timer = setTimeout(() => setBubblePhase("logo"), 2000);
+      timer = setTimeout(() => setBubblePhase("logo"), 900);
     }
 
     return () => clearTimeout(timer);
@@ -349,7 +349,7 @@ export function JarvisChat({
         onClick={onToggleOpen}
         aria-expanded={open}
         aria-label="Toggle J.A.R.V.I.S. Portfolio Assistant"
-        className={`fixed right-4 z-40 inline-flex h-12 items-center justify-center overflow-hidden rounded-full border shadow-2xl backdrop-blur-xl transition-all duration-300 hover:scale-[1.04] ${
+        className={`fixed right-4 z-40 inline-flex h-12 items-center justify-center rounded-full border shadow-2xl backdrop-blur-xl transition-all duration-150 hover:scale-[1.04] ${
           open
             ? "gap-2 px-4"
             : bubblePhase === "label"
@@ -376,14 +376,18 @@ export function JarvisChat({
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
           </>
         ) : bubblePhase === "fly-to-label" ? (
-          <JarvisFlyingSvg className="animate-jarvis-fly-out h-10 w-20" />
+          <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
+            <JarvisFlyingSvg className="animate-jarvis-fly-out h-10 w-20" />
+          </span>
         ) : bubblePhase === "fly-to-logo" ? (
-          <JarvisFlyingSvg className="animate-jarvis-fly-in h-10 w-20" />
+          <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
+            <JarvisFlyingSvg className="animate-jarvis-fly-in h-10 w-20" />
+          </span>
         ) : (
-          <div className="relative flex items-center justify-center">
+          <>
             <JarvisEmblem className="h-9 w-9" />
-            <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 animate-pulse rounded-full border border-[#0b0f17] bg-emerald-400" />
-          </div>
+            <span className="absolute -top-0.5 -right-0.5 z-20 h-3 w-3 animate-pulse rounded-full border-2 border-[#0b0f17] bg-emerald-400" />
+          </>
         )}
       </button>
 
