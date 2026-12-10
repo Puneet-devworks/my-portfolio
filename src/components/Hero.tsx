@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Mail, Zap } from "lucide-react";
 import { PROFILE, STACK_NODES, type StackNode } from "@/data/portfolio";
 
@@ -97,6 +97,32 @@ function TechNodeBadge({ id }: { id: string }) {
 export function Hero({ hudMode }: HeroProps) {
   const [imgSrc, setImgSrc] = useState<string>(PROFILE.photoPath);
   const [activeNode, setActiveNode] = useState<StackNode | null>(null);
+  const [bouncing, setBouncing] = useState(false);
+
+  useEffect(() => {
+    let scrollEndTimer: ReturnType<typeof setTimeout> | null = null;
+    let resetBounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const onScroll = () => {
+      if (scrollEndTimer) clearTimeout(scrollEndTimer);
+      if (resetBounceTimer) clearTimeout(resetBounceTimer);
+
+      scrollEndTimer = setTimeout(() => {
+        setBouncing(false);
+        requestAnimationFrame(() => {
+          setBouncing(true);
+          resetBounceTimer = setTimeout(() => setBouncing(false), 1500);
+        });
+      }, 130);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (scrollEndTimer) clearTimeout(scrollEndTimer);
+      if (resetBounceTimer) clearTimeout(resetBounceTimer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
@@ -277,30 +303,32 @@ export function Hero({ hudMode }: HeroProps) {
             </div>
 
             {/* Interactive Floating Stack Nodes */}
-            {STACK_NODES.map((node) => {
+            {STACK_NODES.map((node, idx) => {
               const isSelected = activeNode?.id === node.id;
               return (
-                <button
-                  key={node.id}
-                  type="button"
-                  onMouseEnter={() => setActiveNode(node)}
-                  onMouseLeave={() => setActiveNode((prev) => (prev?.id === node.id ? null : prev))}
-                  onClick={() => setActiveNode((prev) => (prev?.id === node.id ? null : node))}
-                  className={`absolute z-20 inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition-all duration-200 ${
-                    node.positionClass
-                  } ${
-                    hudMode
-                      ? isSelected
-                        ? "border-amber-400 bg-slate-900/95 text-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.3)]"
-                        : "border-sky-400/45 bg-slate-950/90 text-sky-100 shadow-[0_0_12px_rgba(56,189,248,0.18)] hover:border-sky-300"
-                      : isSelected
-                        ? "border-blue-400 bg-slate-900 text-white shadow-lg"
-                        : "border-slate-700/90 bg-slate-900/90 text-slate-200 shadow-md hover:border-slate-500"
-                  }`}
-                >
-                  <TechNodeBadge id={node.id} />
-                  <span>{node.name}</span>
-                </button>
+                <div key={node.id} className={`absolute z-20 ${node.positionClass}`}>
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActiveNode(node)}
+                    onMouseLeave={() => setActiveNode((prev) => (prev?.id === node.id ? null : prev))}
+                    onClick={() => setActiveNode((prev) => (prev?.id === node.id ? null : node))}
+                    style={bouncing ? { animationDelay: `${idx * 45}ms` } : undefined}
+                    className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition-all duration-200 ${
+                      bouncing ? "animate-badge-bounce" : ""
+                    } ${
+                      hudMode
+                        ? isSelected
+                          ? "border-amber-400 bg-slate-900/95 text-amber-200 shadow-[0_0_18px_rgba(245,158,11,0.3)]"
+                          : "border-sky-400/45 bg-slate-950/90 text-sky-100 shadow-[0_0_12px_rgba(56,189,248,0.18)] hover:border-sky-300"
+                        : isSelected
+                          ? "border-blue-400 bg-slate-900 text-white shadow-lg"
+                          : "border-slate-700/90 bg-slate-900/90 text-slate-200 shadow-md hover:border-slate-500"
+                    }`}
+                  >
+                    <TechNodeBadge id={node.id} />
+                    <span>{node.name}</span>
+                  </button>
+                </div>
               );
             })}
 

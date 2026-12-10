@@ -70,7 +70,16 @@ export function EducationContactFooter({
               <div>
                 <h3 className="text-base font-bold text-white">{EDUCATION.degree}</h3>
                 <p className="mt-0.5 text-sm font-medium text-sky-300">
-                  {EDUCATION.institution} · {EDUCATION.period}
+                  <a
+                    href={EDUCATION.institutionUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 transition-colors hover:text-sky-200 hover:underline"
+                  >
+                    <span>{EDUCATION.institution}</span>
+                    <ExternalLink className="h-3 w-3 text-sky-400" />
+                  </a>{" "}
+                  · {EDUCATION.period}
                 </p>
               </div>
             </div>

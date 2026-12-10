@@ -305,6 +305,7 @@ export interface ExperienceItem {
   id: string;
   anchorId: string;
   company: string;
+  companyUrl: string;
   role: string;
   period: string;
   location: string;
@@ -318,9 +319,10 @@ export const EXPERIENCES: ExperienceItem[] = [
     id: "tbo",
     anchorId: "exp-tbo",
     company: "TBO.COM",
+    companyUrl: "https://www.tbo.com",
     role: "Full Stack Developer",
     period: "Apr 2026 – Present",
-    location: "Bangalore, IN",
+    location: "Gurgaon, IN",
     badge: "Current Role",
     bullets: [
       "Building ancillary booking platforms across sightseeing, transfers, car rentals, and rail.",
@@ -333,9 +335,10 @@ export const EXPERIENCES: ExperienceItem[] = [
     id: "classic",
     anchorId: "exp-classic",
     company: "CLASSIC VACATIONS",
+    companyUrl: "https://www.classicvacations.com",
     role: "Software Development Engineer",
     period: "Aug 2023 – Mar 2026",
-    location: "Bangalore, IN",
+    location: "Remote",
     badge: "140+ Releases",
     bullets: [
       "Designed the UI framework of the Group Booking & call-center platforms using React and Next.js.",
@@ -348,6 +351,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     id: "sap",
     anchorId: "exp-sap",
     company: "SAP LABS",
+    companyUrl: "https://www.sap.com",
     role: "Software Engineer",
     period: "Jul 2018 – Jul 2023",
     location: "Bangalore, IN",
@@ -363,7 +367,8 @@ export const EXPERIENCES: ExperienceItem[] = [
 
 export const EDUCATION = {
   degree: "B.Tech. in Electronics & Communication Engineering (E.C.E.)",
-  institution: "MNNIT Allahabad",
+  institution: "NIT Allahabad",
+  institutionUrl: "https://www.mnnit.ac.in/",
   period: "2014 – 2018",
   highlight: "5th Rank Holder in UPSEE (2014)",
 } as const;
@@ -387,7 +392,7 @@ export const CAREER_WAYPOINTS: CareerWaypoint[] = [
     id: "mnnit",
     year: "2014",
     shortTitle: "MNNIT · UPSEE #5",
-    title: "MNNIT ALLAHABAD · 2014–2018",
+    title: "NIT ALLAHABAD · 2014–2018",
     role: "B.Tech. in E.C.E. & 5th Rank Holder in UPSEE (2014)",
     badge: "ORIGIN CHECKPOINT // RANK #5",
     sectionId: "education",

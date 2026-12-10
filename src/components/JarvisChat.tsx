@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Bot,
   CheckCircle2,
   Copy,
   Download,
@@ -11,7 +10,6 @@ import {
   Mail,
   MessageSquare,
   Send,
-  Sparkles,
   X,
 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
@@ -50,6 +48,87 @@ interface JarvisChatProps {
   onJumpToSection: (sectionId: string) => void;
 }
 
+function JarvisEmblem({ className = "h-8 w-8" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 44 44" className={className} fill="none" aria-hidden="true">
+      {/* Rotating Holographic Reactor Ring */}
+      <circle
+        cx="22"
+        cy="22"
+        r="19"
+        stroke="#38bdf8"
+        strokeOpacity="0.65"
+        strokeWidth="1.4"
+        strokeDasharray="6 4"
+        className="animate-reactor-cw"
+      />
+      <circle
+        cx="22"
+        cy="22"
+        r="15.5"
+        stroke="#f59e0b"
+        strokeOpacity="0.45"
+        strokeWidth="1"
+        strokeDasharray="3 5"
+        className="animate-reactor-ccw"
+      />
+      {/* J.A.R.V.I.S. Helmet Silhouette */}
+      <path
+        d="M22 7.5C15.8 7.5 11.5 11.8 11.5 18.2V25.5L15 33.5H29L32.5 25.5V18.2C32.5 11.8 28.2 7.5 22 7.5Z"
+        fill="#b91c1c"
+        stroke="#f59e0b"
+        strokeWidth="1.4"
+      />
+      {/* Gold Faceplate */}
+      <path
+        d="M15 15.5L18 12.5H26L29 15.5V24.5L26 30.5H18L15 24.5V15.5Z"
+        fill="#f59e0b"
+      />
+      {/* Forehead Reactor Notch */}
+      <path d="M19.5 12.5L22 16L24.5 12.5" fill="#991b1b" />
+      {/* Glowing Cyan Visor Eyes */}
+      <path
+        d="M16.2 19.8L20.5 20.6V22.2L16.4 21.8L16.2 19.8Z"
+        fill="#e0f2fe"
+        className="animate-pulse"
+      />
+      <path
+        d="M27.8 19.8L23.5 20.6V22.2L27.6 21.8L27.8 19.8Z"
+        fill="#e0f2fe"
+        className="animate-pulse"
+      />
+      {/* Chin Jawline */}
+      <path d="M18.5 27.5H25.5" stroke="#991b1b" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function JarvisFlyingSvg({ className = "h-8 w-14" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 34" className={className} fill="none" aria-hidden="true">
+      {/* Thruster Plasma Trail */}
+      <path d="M2 15L14 13.5V16.5L2 15Z" fill="#38bdf8" opacity="0.9" />
+      <path d="M5 20L15 18.5V21L5 20Z" fill="#f59e0b" opacity="0.85" />
+      {/* Trailing Armored Legs */}
+      <rect x="14" y="12.5" width="12" height="4" rx="1.8" fill="#991b1b" stroke="#f59e0b" strokeWidth="1" />
+      <rect x="14" y="17.5" width="12" height="4" rx="1.8" fill="#dc2626" stroke="#f59e0b" strokeWidth="1" />
+      {/* Armored Torso */}
+      <path d="M25 11.5H39L41 21.5H25V11.5Z" fill="#dc2626" stroke="#f59e0b" strokeWidth="1.2" />
+      {/* Chest Arc Reactor */}
+      <circle cx="34" cy="16.5" r="2.6" fill="#e0f2fe" stroke="#38bdf8" strokeWidth="1" />
+      {/* Outstretched Repulsor Arm */}
+      <rect x="38" y="16" width="13" height="3.8" rx="1.8" fill="#dc2626" stroke="#f59e0b" strokeWidth="1" />
+      <circle cx="52.5" cy="17.9" r="2.4" fill="#38bdf8" />
+      {/* Helmet + Gold Faceplate + Cyan Visor */}
+      <circle cx="42.5" cy="9.5" r="4.8" fill="#dc2626" stroke="#f59e0b" strokeWidth="1.2" />
+      <rect x="42.5" y="6.8" width="4.2" height="5.4" rx="1.4" fill="#f59e0b" />
+      <rect x="44.2" y="8.4" width="2.6" height="1.6" fill="#e0f2fe" />
+    </svg>
+  );
+}
+
+type BubblePhase = "logo" | "fly-to-label" | "label" | "fly-to-logo";
+
 export function JarvisChat({
   hudMode,
   open,
@@ -67,7 +146,26 @@ export function JarvisChat({
   const [draft, setDraft] = useState<IntakeDraft>(INITIAL_INTAKE_DRAFT);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [bubblePhase, setBubblePhase] = useState<BubblePhase>("logo");
   const endRef = useRef<HTMLDivElement | null>(null);
+
+  // Cycle: round J.A.R.V.I.S. logo -> flying J.A.R.V.I.S. -> "Ask J.A.R.V.I.S." -> flying back -> logo
+  useEffect(() => {
+    if (open) return;
+
+    let timer: ReturnType<typeof setTimeout>;
+    if (bubblePhase === "logo") {
+      timer = setTimeout(() => setBubblePhase("fly-to-label"), 2400);
+    } else if (bubblePhase === "fly-to-label") {
+      timer = setTimeout(() => setBubblePhase("label"), 2000);
+    } else if (bubblePhase === "label") {
+      timer = setTimeout(() => setBubblePhase("fly-to-logo"), 2400);
+    } else {
+      timer = setTimeout(() => setBubblePhase("logo"), 2000);
+    }
+
+    return () => clearTimeout(timer);
+  }, [open, bubblePhase]);
 
   useEffect(() => {
     if (open) {
@@ -245,32 +343,47 @@ export function JarvisChat({
 
   return (
     <>
-      {/* Floating Chat Trigger Pill */}
+      {/* Floating Chat Trigger Pill — morphs via flying J.A.R.V.I.S. between round logo and "Ask J.A.R.V.I.S." */}
       <button
         type="button"
         onClick={onToggleOpen}
         aria-expanded={open}
         aria-label="Toggle J.A.R.V.I.S. Portfolio Assistant"
-        className={`fixed right-4 z-40 inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold shadow-2xl backdrop-blur-xl transition-all hover:scale-[1.03] ${
-          hudMode ? "bottom-14" : "bottom-5"
-        } ${
+        className={`fixed right-4 z-40 inline-flex h-12 items-center justify-center overflow-hidden rounded-full border shadow-2xl backdrop-blur-xl transition-all duration-300 hover:scale-[1.04] ${
+          open
+            ? "gap-2 px-4"
+            : bubblePhase === "label"
+              ? "gap-2 px-4"
+              : bubblePhase === "logo"
+                ? "w-12 px-0"
+                : "w-24 px-1.5"
+        } ${hudMode ? "bottom-14" : "bottom-5"} ${
           hudMode
             ? "border-sky-400 bg-[#071424]/95 text-sky-100 shadow-[0_0_24px_rgba(56,189,248,0.35)]"
             : "border-slate-700 bg-slate-900/95 text-white hover:border-blue-500"
         }`}
       >
-        <span
-          className={`flex h-6 w-6 items-center justify-center rounded-full ${
-            hudMode ? "bg-sky-500/20 text-sky-300" : "bg-blue-600/20 text-blue-400"
-          }`}
-        >
-          {open ? <X className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
-        </span>
-        <span className="font-mono tracking-wide">
-          {open ? "Close J.A.R.V.I.S." : "Ask J.A.R.V.I.S."}
-        </span>
-        {!open && (
-          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+        {open ? (
+          <>
+            <X className="h-4 w-4 text-sky-300" />
+            <span className="font-mono text-xs font-semibold tracking-wide">Close</span>
+          </>
+        ) : bubblePhase === "label" ? (
+          <>
+            <span className="font-mono text-xs font-semibold tracking-wide">
+              Ask J.A.R.V.I.S.
+            </span>
+            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+          </>
+        ) : bubblePhase === "fly-to-label" ? (
+          <JarvisFlyingSvg className="animate-jarvis-fly-out h-10 w-20" />
+        ) : bubblePhase === "fly-to-logo" ? (
+          <JarvisFlyingSvg className="animate-jarvis-fly-in h-10 w-20" />
+        ) : (
+          <div className="relative flex items-center justify-center">
+            <JarvisEmblem className="h-9 w-9" />
+            <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 animate-pulse rounded-full border border-[#0b0f17] bg-emerald-400" />
+          </div>
         )}
       </button>
 
@@ -296,13 +409,13 @@ export function JarvisChat({
           >
             <div className="flex items-center gap-2.5">
               <div
-                className={`flex h-8 w-8 items-center justify-center rounded-lg border ${
+                className={`flex h-9 w-9 items-center justify-center rounded-lg border ${
                   hudMode
-                    ? "border-sky-400/60 bg-sky-500/15 text-sky-300"
-                    : "border-blue-500/40 bg-blue-500/10 text-blue-400"
+                    ? "border-sky-400/60 bg-sky-500/15"
+                    : "border-blue-500/40 bg-blue-500/10"
                 }`}
               >
-                <Sparkles className="h-4 w-4" />
+                <JarvisEmblem className="h-7 w-7" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-white">

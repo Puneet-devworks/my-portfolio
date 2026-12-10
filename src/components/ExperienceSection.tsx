@@ -1,5 +1,77 @@
-import { Briefcase, Calendar, MapPin } from "lucide-react";
+import { Briefcase, Calendar, ExternalLink, MapPin } from "lucide-react";
 import { EXPERIENCES } from "@/data/portfolio";
+
+function CompanyLogoIcon({ id }: { id: string }) {
+  switch (id) {
+    case "tbo":
+      return (
+        <svg viewBox="0 0 116 32" className="h-8 w-auto" role="img" aria-label="TBO.COM">
+          <text
+            x="2"
+            y="24"
+            fontSize="26"
+            fontWeight="800"
+            fontFamily="Inter, Arial, sans-serif"
+            letterSpacing="-0.8"
+          >
+            <tspan fill="#2574ea">tbo</tspan>
+            <tspan fill="#f16522">.com</tspan>
+          </text>
+        </svg>
+      );
+    case "classic":
+      return (
+        <svg viewBox="0 0 156 44" className="h-10 w-auto" role="img" aria-label="Classic Vacations">
+          <text
+            x="4"
+            y="24"
+            fill="#f1f5f9"
+            fontSize="24"
+            fontWeight="400"
+            fontFamily="Georgia, 'Times New Roman', serif"
+            letterSpacing="3.5"
+          >
+            CLASSIC
+          </text>
+          <text
+            x="76"
+            y="38"
+            fill="#94a3b8"
+            fontSize="19"
+            fontStyle="italic"
+            fontFamily="'Brush Script MT', 'Segoe Script', cursive"
+          >
+            Vacations
+          </text>
+          <text
+            x="140"
+            y="29"
+            fill="#94a3b8"
+            fontSize="5"
+            fontFamily="Arial, sans-serif"
+          >
+            TM
+          </text>
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 72 36" className="h-8 w-auto" role="img" aria-label="SAP">
+          <polygon points="0,0 72,0 56,36 0,36" fill="#008FD3" />
+          <text
+            x="9"
+            y="26"
+            fill="#ffffff"
+            fontSize="21"
+            fontWeight="800"
+            fontFamily="Arial, sans-serif"
+          >
+            SAP
+          </text>
+        </svg>
+      );
+  }
+}
 
 interface ExperienceSectionProps {
   hudMode: boolean;
@@ -12,7 +84,7 @@ export function ExperienceSection({ hudMode, highlightedSectionId }: ExperienceS
       id="experience"
       className="mx-auto max-w-6xl scroll-mt-20 px-4 py-12 sm:px-6 sm:py-16"
     >
-      <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
           <p
             className={`font-mono text-xs font-semibold tracking-[0.2em] uppercase ${
@@ -25,11 +97,13 @@ export function ExperienceSection({ hudMode, highlightedSectionId }: ExperienceS
             8+ Years of Engineering Impact
           </h2>
         </div>
-        {hudMode && (
-          <span className="font-mono text-xs text-amber-400">
-            [ CHRONOLOGY // TBO.COM → CLASSIC VACATIONS → SAP LABS ]
-          </span>
-        )}
+
+        {/* Simple medium-sized Company Icons (non-linked, no badges) */}
+        <div className="flex flex-wrap items-center gap-6 opacity-90">
+          <CompanyLogoIcon id="tbo" />
+          <CompanyLogoIcon id="classic" />
+          <CompanyLogoIcon id="sap" />
+        </div>
       </div>
 
       <div className="relative space-y-6 pl-6 before:absolute before:top-2 before:bottom-2 before:left-[9px] before:w-[2px] before:bg-gradient-to-b before:from-sky-400 before:via-blue-500/50 before:to-slate-800 sm:pl-8">
@@ -60,7 +134,15 @@ export function ExperienceSection({ hudMode, highlightedSectionId }: ExperienceS
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <h3 className="text-lg font-bold tracking-tight text-white">
-                      {exp.company}
+                      <a
+                        href={exp.companyUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group/link inline-flex items-center gap-1.5 transition-colors hover:text-sky-300"
+                      >
+                        <span>{exp.company}</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-slate-500 transition-colors group-hover/link:text-sky-400" />
+                      </a>
                     </h3>
                     {exp.badge && (
                       <span
