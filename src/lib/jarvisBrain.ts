@@ -285,10 +285,10 @@ export function processJarvisTurn(
     return {
       nextDraft,
       reply: {
-        text: "Everything is organized. Please review the clarified brief below and click **Send to Puneet via Resend** to email it directly to `puneet.devdomain@gmail.com`:",
+        text: "Everything is organized. Please review the clarified brief below and click **Send to Puneet** to email it directly to `puneet.devdomain@gmail.com`:",
         briefPreview: brief,
         actions: [
-          { label: "Send to Puneet via Resend", type: "send-brief" },
+          { label: "Send to Puneet", type: "send-brief" },
           { label: "Add More Notes", type: "edit-brief" },
           { label: "Cancel", type: "cancel-intake" },
         ],
@@ -310,7 +310,7 @@ export function processJarvisTurn(
         reply: {
           text: "Dispatching your clarified brief now...",
           briefPreview: brief,
-          actions: [{ label: "Send to Puneet via Resend", type: "send-brief" }],
+          actions: [{ label: "Send to Puneet", type: "send-brief" }],
         },
       };
     }
@@ -333,7 +333,7 @@ export function processJarvisTurn(
         text: "Added that note to your brief. Ready to send to Puneet whenever you are:",
         briefPreview: brief,
         actions: [
-          { label: "Send to Puneet via Resend", type: "send-brief" },
+          { label: "Send to Puneet", type: "send-brief" },
           { label: "Cancel", type: "cancel-intake" },
         ],
       },

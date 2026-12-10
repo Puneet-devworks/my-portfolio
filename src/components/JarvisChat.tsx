@@ -186,7 +186,7 @@ export function JarvisChat({
         {
           id: `j-sent-${Date.now()}`,
           role: "jarvis",
-          text: `Your brief has been sent directly to Puneet Tiwari (${PROFILE.email}) via Resend. Thank you, ${brief.senderName} — Puneet will review your notes and reply to ${brief.senderEmail} soon.`,
+          text: `Your brief has been sent directly to Puneet Tiwari (${PROFILE.email}). Thank you, ${brief.senderName} — Puneet will review your notes and reply to ${brief.senderEmail} soon.`,
           actions: [{ label: "Download Resume", type: "download-resume" }],
         },
       ]);
@@ -216,7 +216,7 @@ export function JarvisChat({
         role: "jarvis",
         text: `Resend dispatch returned an error (${result.message}). You can retry or send the prepared brief directly via your email app:`,
         mailtoFallback: mailtoUrl,
-        actions: [{ label: "Send to Puneet via Resend", type: "send-brief" }],
+        actions: [{ label: "Send to Puneet", type: "send-brief" }],
       },
     ]);
   };
