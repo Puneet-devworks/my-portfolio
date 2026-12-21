@@ -1,4 +1,4 @@
-import { Code2, Cpu, Database, Layers } from "lucide-react";
+import { Code2, Cpu, Database, Layers, Sparkles } from "lucide-react";
 import { SKILL_CATEGORIES } from "@/data/portfolio";
 
 interface SkillsSectionProps {
@@ -11,22 +11,21 @@ interface TechLogoItem {
 }
 
 const TECH_MARQUEE_ITEMS: TechLogoItem[] = [
+  { id: "ai", label: "Python / LangGraph" },
+  { id: "agentic", label: "RAG / MCP" },
   { id: "react", label: "React" },
   { id: "nextjs", label: "Next.js" },
   { id: "ts", label: "TypeScript" },
   { id: "tailwind", label: "Tailwind" },
-  { id: "sap", label: "SAP UI5 / ABAP" },
-  { id: "node", label: "Node.js" },
+  { id: "sap", label: "SAP UI5 / Fiori" },
+  { id: "node", label: "Node.js / Express" },
   { id: "java", label: "Java" },
   { id: "spring", label: "Spring Boot" },
-  { id: "dotnet", label: ".NET" },
-  { id: "aws", label: "AWS" },
-  { id: "sql", label: "SQL" },
-  { id: "mongo", label: "MongoDB" },
-  { id: "firebase", label: "Firebase" },
-  { id: "ai", label: "AI / RAG" },
-  { id: "agentic", label: "Agentic Systems" },
-  { id: "cicd", label: "CI/CD" },
+  { id: "dotnet", label: ".NET / FastAPI" },
+  { id: "aws", label: "AWS / Docker" },
+  { id: "sql", label: "PostgreSQL / pgvector" },
+  { id: "mongo", label: "MongoDB / Redis" },
+  { id: "cicd", label: "Kafka / Temporal / OIDC" },
 ];
 
 function TechLogoSvg({ id }: { id: string }) {
@@ -141,6 +140,8 @@ function TechLogoSvg({ id }: { id: string }) {
 function CategoryIcon({ id, hudMode }: { id: string; hudMode: boolean }) {
   const color = hudMode ? "text-sky-400" : "text-blue-400";
   switch (id) {
+    case "ai":
+      return <Sparkles className={`h-5 w-5 ${color}`} />;
     case "frontend":
       return <Code2 className={`h-5 w-5 ${color}`} />;
     case "backend":

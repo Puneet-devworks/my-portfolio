@@ -79,13 +79,13 @@ export function EducationContactFooter({
                     <span>{EDUCATION.institution}</span>
                     <ExternalLink className="h-3 w-3 text-sky-400" />
                   </a>{" "}
-                  · {EDUCATION.period}
+                  · {EDUCATION.period} · <span className="text-slate-300">{EDUCATION.cpi}</span>
                 </p>
               </div>
             </div>
 
             <div
-              className={`mt-5 flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs font-medium ${
+              className={`mt-4 flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs font-medium ${
                 hudMode
                   ? "border-amber-400/40 bg-amber-500/10 text-amber-200"
                   : "border-slate-800 bg-slate-950/70 text-slate-200"
@@ -93,6 +93,18 @@ export function EducationContactFooter({
             >
               <Award className="h-4 w-4 shrink-0 text-amber-400" />
               <span>{EDUCATION.highlight}</span>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {EDUCATION.awards.map((award) => (
+                <div
+                  key={award.title}
+                  className="rounded-lg border border-slate-800/80 bg-slate-950/50 px-3 py-2 text-xs"
+                >
+                  <span className="font-semibold text-sky-300">{award.title}:</span>{" "}
+                  <span className="text-slate-400">{award.detail}</span>
+                </div>
+              ))}
             </div>
           </div>
 

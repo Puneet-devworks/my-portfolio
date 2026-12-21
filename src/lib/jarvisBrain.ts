@@ -347,18 +347,18 @@ export function processJarvisTurn(
 
   // Standard Knowledge Q&A Responses
   if (
-    /\b(ai|rag|agent|agentic|llm|langchain|langgraph|vector|embedding|genai|generative|chatbot|automation)\b/.test(
+    /\b(ai|rag|agent|agentic|llm|langchain|langgraph|mcp|vector|pgvector|chromadb|embedding|genai|generative|chatbot|automation|gemini|openai)\b/.test(
       lower
     )
   ) {
     return {
       nextDraft: draft,
       reply: {
-        text: "Puneet architects production-grade AI, RAG (Retrieval-Augmented Generation), and Agentic Systems integrated cleanly into enterprise and web platforms:",
+        text: "Puneet is a Generative AI Engineer specializing in Python, LangChain, LangGraph, RAG, MCP architecture, and human-in-the-loop agentic systems:",
         bullets: [
-          "RAG Knowledge Pipelines: Document ingestion, chunking, vector retrieval & grounded citation answers over domain data",
-          "Agentic Systems & Tool Calling: Multi-step autonomous workflows, API/UAPI orchestration & human-in-the-loop guardrails",
-          "Full-Stack AI Integration: Streaming Next.js/React interfaces backed by Node.js or Spring Boot services, webhooks (BIZWAPP) & AWS",
+          "Production Agentic AI (TBO.COM): Real-time booking reconciliation & agency support automation using LangGraph, MCP tool calling, typed tools, and human approval gates",
+          "RAG & Vector Search: Internal engineering knowledge assistant (Python/LangChain) and OpsPilot AI runbook triage with PostgreSQL/pgvector & ChromaDB",
+          "Multimodal & Structured Outputs: AdAstra campaign optimization (Gemini, Pydantic, SQLite/PostgreSQL) — 73/73 offline tests & 37/37 gold validation cases",
         ],
         actions: [
           { label: "Scope an AI Project with Me", type: "start-intake" },
@@ -391,15 +391,15 @@ export function processJarvisTurn(
   }
 
   if (
-    /\b(project|projects|built|bizwapp|tradeastra|bitbot|booking|group booking|receipts|portfolio)\b/.test(
+    /\b(project|projects|built|adastra|opspilot|hotel|temporal|auth|oidc|pkce|resume lens|telecore|bizwapp|tradeastra|bitbot|booking|my groups|group booking|receipts|portfolio)\b/.test(
       lower
     )
   ) {
     return {
       nextDraft: draft,
       reply: {
-        text: "Here are the flagship systems and products Puneet has architected and shipped:",
-        bullets: PROJECTS.map(
+        text: "Here are the flagship AI, distributed systems, and full-stack platforms Puneet has architected:",
+        bullets: PROJECTS.slice(0, 6).map(
           (p) => `${p.title} (${p.metricValue} ${p.metricLabel}): ${p.description}`
         ),
         actions: [
@@ -411,7 +411,7 @@ export function processJarvisTurn(
   }
 
   if (
-    /\b(skill|skills|stack|tech|technology|technologies|react|next|node|java|spring|aws|mongo|sql|typescript)\b/.test(
+    /\b(skill|skills|stack|tech|technology|technologies|python|fastapi|react|next|angular|node|java|spring|aws|docker|kafka|temporal|mongo|sql|postgres|redis|typescript|oauth)\b/.test(
       lower
     )
   ) {
@@ -431,17 +431,17 @@ export function processJarvisTurn(
   }
 
   if (
-    /\b(education|college|degree|mnnit|upsee|rank|university|academic|achievement)\b/.test(
+    /\b(education|college|degree|mnnit|upsee|rank|university|academic|achievement|hackerrank|orchestrate|geeksforgeeks|codex|cpi)\b/.test(
       lower
     )
   ) {
     return {
       nextDraft: draft,
       reply: {
-        text: `Puneet holds a ${EDUCATION.degree} from ${EDUCATION.institution} (${EDUCATION.period}).`,
+        text: `Puneet holds a ${EDUCATION.degree} from ${EDUCATION.institution} (${EDUCATION.period}, ${EDUCATION.cpi}).`,
         bullets: [
           `${EDUCATION.highlight}`,
-          "Served as Festival Secretary for Avishkar 2017 and Mess Manager (2015–2017) at MNNIT",
+          ...EDUCATION.awards.map((a) => `${a.title}: ${a.detail}`),
         ],
         actions: [
           { label: "Discuss a Work Opportunity", type: "start-intake" },
