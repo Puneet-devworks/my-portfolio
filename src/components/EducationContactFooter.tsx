@@ -111,12 +111,13 @@ export function EducationContactFooter({
           {/* Contact Card */}
           <div
             id="contact"
-            className={`scroll-mt-24 rounded-xl border p-6 lg:col-span-7 ${
+            className={`flex scroll-mt-24 flex-col justify-between rounded-xl border p-6 lg:col-span-7 ${
               hudMode
                 ? "border-sky-500/40 bg-[#08111e]/90 shadow-[0_0_24px_rgba(56,189,248,0.1)]"
                 : "border-slate-800/90 bg-slate-900/55"
             }`}
           >
+            <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p
@@ -239,6 +240,17 @@ export function EducationContactFooter({
                 <Download className="h-3.5 w-3.5" />
                 <span>Download Resume (PDF)</span>
               </a>
+            </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3.5 text-xs text-slate-400">
+              <span className="inline-flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                Open to Generative AI, Agentic Systems &amp; Senior Full-Stack roles
+              </span>
+              <span className="font-mono text-[11px] text-sky-400">
+                Or ask J.A.R.V.I.S. to send a brief ↗
+              </span>
             </div>
           </div>
         </div>

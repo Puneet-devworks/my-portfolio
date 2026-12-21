@@ -89,6 +89,35 @@ function TechNodeBadge({ id }: { id: string }) {
           <path d="M8.5 8.5c-.8-1.3.8-2.2 0-3.5M12 8.5c-.8-1.3.8-2.2 0-3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
         </svg>
       );
+    case "python":
+      return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4 text-yellow-400" fill="none" aria-hidden="true">
+          <path d="M12 3c-3 0-4 1.3-4 3.2V8h4v1H6.5C4.6 9 3.5 10.3 3.5 12.5S4.6 16 6.5 16H8v-2.2c0-1.6 1.2-2.8 2.8-2.8h4.4c1.3 0 2.3-1 2.3-2.3V6.2C17.5 4.3 15.8 3 12 3Z" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M12 21c3 0 4-1.3 4-3.2V16h-4v-1h5.5c1.9 0 3-1.3 3-3.5S19.4 8 17.5 8H16v2.2c0 1.6-1.2 2.8-2.8 2.8H8.8c-1.3 0-2.3 1-2.3 2.3v2.5C6.5 19.7 8.2 21 12 21Z" stroke="#38bdf8" strokeWidth="1.4" />
+        </svg>
+      );
+    case "langgraph":
+      return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4 text-violet-400" fill="none" aria-hidden="true">
+          <circle cx="6" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="18" cy="7" r="2.2" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="18" cy="17" r="2.2" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M8 11 16 7.8M8 13 16 16.2" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      );
+    case "ragmcp":
+      return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4 text-sky-300" fill="none" aria-hidden="true">
+          <path d="m12 3 2.1 5.4L19.5 10l-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-1.6L12 3Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        </svg>
+      );
+    case "fastapi":
+      return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4 text-teal-400" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M13 6.5 8.5 13h3.5l-1 4.5 4.5-6.5H12l1-4.5Z" fill="currentColor" />
+        </svg>
+      );
     default:
       return <span className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" />;
   }

@@ -138,30 +138,45 @@ export function Navbar({ hudMode, onToggleHud, onOpenCommandPalette }: NavbarPro
             <span className="font-mono">Cmd + K</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleHud}
-            aria-pressed={hudMode}
-            className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
-              hudMode
-                ? "border-sky-400 bg-sky-500/15 text-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.28)]"
-                : "border-sky-500/45 bg-gradient-to-r from-slate-900 via-sky-950/50 to-slate-900 text-sky-100 shadow-[0_0_16px_rgba(56,189,248,0.18)] hover:border-sky-400 hover:shadow-[0_0_22px_rgba(56,189,248,0.32)]"
-            }`}
-          >
-            {!hudMode && (
-              <span
-                aria-hidden="true"
-                className="animate-hud-shine pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-transparent via-sky-300/35 to-transparent"
-              />
-            )}
-            <ReactorIcon active={hudMode} />
-            <span className="relative z-10 tracking-wide">J.A.R.V.I.S. HUD</span>
-            {hudMode && (
-              <span className="relative z-10 rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300 ring-1 ring-amber-400/50">
-                ON
-              </span>
-            )}
-          </button>
+          <div className="group/hud relative">
+            <button
+              type="button"
+              onClick={onToggleHud}
+              aria-pressed={hudMode}
+              title={
+                hudMode
+                  ? "Exit J.A.R.V.I.S. HUD Mode"
+                  : "Activate J.A.R.V.I.S. HUD: Blueprint grid, Arc Reactor, Career Flight Timeline & Mini-Game"
+              }
+              className={`relative inline-flex items-center gap-2 overflow-hidden rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
+                hudMode
+                  ? "border-sky-400 bg-sky-500/15 text-sky-200 shadow-[0_0_20px_rgba(56,189,248,0.28)]"
+                  : "border-sky-500/45 bg-gradient-to-r from-slate-900 via-sky-950/50 to-slate-900 text-sky-100 shadow-[0_0_16px_rgba(56,189,248,0.18)] hover:border-sky-400 hover:shadow-[0_0_22px_rgba(56,189,248,0.32)]"
+              }`}
+            >
+              {!hudMode && (
+                <span
+                  aria-hidden="true"
+                  className="animate-hud-shine pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-transparent via-sky-300/35 to-transparent"
+                />
+              )}
+              <ReactorIcon active={hudMode} />
+              <span className="relative z-10 tracking-wide">J.A.R.V.I.S. HUD</span>
+              {hudMode && (
+                <span className="relative z-10 rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300 ring-1 ring-amber-400/50">
+                  ON
+                </span>
+              )}
+            </button>
+            <div
+              role="tooltip"
+              className="pointer-events-none absolute top-full right-0 z-50 mt-2 w-60 rounded-lg border border-sky-400/40 bg-[#07101c]/95 px-3 py-2 text-[11px] leading-snug text-slate-200 opacity-0 shadow-xl backdrop-blur-md transition-opacity duration-150 group-hover/hud:opacity-100 group-focus-within/hud:opacity-100"
+            >
+              {hudMode
+                ? "Click to return to clean Default Mode"
+                : "Unlock Holographic HUD: Arc Reactor, Career Flight Timeline & Repulsor Flight Sim"}
+            </div>
+          </div>
 
           <a
             href={PROFILE.resumePath}

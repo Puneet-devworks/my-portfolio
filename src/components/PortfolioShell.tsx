@@ -172,43 +172,73 @@ export function PortfolioShell() {
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setCareerTimelineOpen((prev) => {
-                    const next = !prev;
-                    if (next) scrollToHudDeck();
-                    return next;
-                  });
-                }}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] font-semibold transition-all ${
-                  careerTimelineOpen
-                    ? "border-amber-400/70 bg-amber-500/15 text-amber-200"
-                    : "border-sky-500/40 bg-slate-900 text-sky-200 hover:border-sky-400"
-                }`}
-              >
-                <Navigation className="h-3 w-3" />
-                <span>{careerTimelineOpen ? "Hide Flight Timeline" : "Flight Timeline"}</span>
-              </button>
+              <div className="group/ft relative">
+                <button
+                  type="button"
+                  title={
+                    careerTimelineOpen
+                      ? "Hide the interactive Career Flight Timeline"
+                      : "Fly through Puneet's career milestones (2014 → Present) or click any node for Autopilot Warp"
+                  }
+                  onClick={() => {
+                    setCareerTimelineOpen((prev) => {
+                      const next = !prev;
+                      if (next) scrollToHudDeck();
+                      return next;
+                    });
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] font-semibold transition-all ${
+                    careerTimelineOpen
+                      ? "border-amber-400/70 bg-amber-500/15 text-amber-200"
+                      : "border-sky-500/40 bg-slate-900 text-sky-200 hover:border-sky-400"
+                  }`}
+                >
+                  <Navigation className="h-3 w-3" />
+                  <span>{careerTimelineOpen ? "Hide Flight Timeline" : "Flight Timeline"}</span>
+                </button>
+                <div
+                  role="tooltip"
+                  className="pointer-events-none absolute right-0 bottom-full z-50 mb-2 w-64 rounded-lg border border-sky-400/40 bg-[#07101c]/95 px-3 py-2 font-sans text-[11px] leading-snug text-slate-200 opacity-0 shadow-xl backdrop-blur-md transition-opacity duration-150 group-hover/ft:opacity-100 group-focus-within/ft:opacity-100"
+                >
+                  {careerTimelineOpen
+                    ? "Collapse the horizontal Career Flight Timeline deck"
+                    : "Fly through 2014 → Present career milestones or click any node for Autopilot Warp"}
+                </div>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setFlightSimOpen((prev) => {
-                    const next = !prev;
-                    if (next) scrollToHudDeck();
-                    return next;
-                  });
-                }}
-                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] font-semibold transition-all ${
-                  flightSimOpen
-                    ? "border-sky-300 bg-sky-500/25 text-white"
-                    : "border-sky-400/60 bg-sky-500/15 text-sky-100 hover:bg-sky-500/25"
-                }`}
-              >
-                <Play className="h-3 w-3 fill-current" />
-                <span>{flightSimOpen ? "Close Flight Sim" : "Launch Flight Sim"}</span>
-              </button>
+              <div className="group/fs relative">
+                <button
+                  type="button"
+                  title={
+                    flightSimOpen
+                      ? "Close the Repulsor Flight Simulation mini-game"
+                      : "Play Repulsor Flight: dodge BUG/500 drones, fire repulsor beams & collect tech cores"
+                  }
+                  onClick={() => {
+                    setFlightSimOpen((prev) => {
+                      const next = !prev;
+                      if (next) scrollToHudDeck();
+                      return next;
+                    });
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] font-semibold transition-all ${
+                    flightSimOpen
+                      ? "border-sky-300 bg-sky-500/25 text-white"
+                      : "border-sky-400/60 bg-sky-500/15 text-sky-100 hover:bg-sky-500/25"
+                  }`}
+                >
+                  <Play className="h-3 w-3 fill-current" />
+                  <span>{flightSimOpen ? "Close Flight Sim" : "Launch Flight Sim"}</span>
+                </button>
+                <div
+                  role="tooltip"
+                  className="pointer-events-none absolute right-0 bottom-full z-50 mb-2 w-64 rounded-lg border border-sky-400/40 bg-[#07101c]/95 px-3 py-2 font-sans text-[11px] leading-snug text-slate-200 opacity-0 shadow-xl backdrop-blur-md transition-opacity duration-150 group-hover/fs:opacity-100 group-focus-within/fs:opacity-100"
+                >
+                  {flightSimOpen
+                    ? "Close the Repulsor Flight Canvas mini-game"
+                    : "Play Repulsor Flight: thrust, blast BUG/500 drones & collect tech cores"}
+                </div>
+              </div>
             </div>
           </div>
         </div>

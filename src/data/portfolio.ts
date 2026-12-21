@@ -12,8 +12,8 @@ export const PROFILE = {
   resumePath: `${BASE_PATH}/Puneet_Tiwari_Resume.pdf`,
   photoPath: `${BASE_PATH}/me.jpg`,
   photoPlaceholderPath: `${BASE_PATH}/me-placeholder.svg`,
-  defaultBadge: "Hi! 👋🏼 I'm Puneet Tiwari · Generative AI & Full-Stack · India",
-  hudBadge: "PROTOCOL ACTIVE · Generative AI & Full-Stack · India",
+  defaultBadge: "Generative AI & Full Stack Engineer",
+  hudBadge: "PROTOCOL ACTIVE · Generative AI & Full Stack Engineer",
   headline: "I architect scalable full-stack platforms, travel-tech & agentic AI engines.",
   summary:
     "Generative AI Engineer & Full Stack Developer with 8+ years across TBO.COM, Classic Vacations, and SAP Labs — specializing in distributed systems, OAuth 2.0/OIDC, Python, LangChain, LangGraph, RAG, MCP tool calling, and human-in-the-loop orchestration.",
@@ -32,6 +32,28 @@ export interface StackNode {
 
 export const STACK_NODES: StackNode[] = [
   {
+    id: "mongodb",
+    name: "MongoDB",
+    shortCode: "MDB",
+    accent: "#22c55e",
+    experience: "NOSQL // AUTH & CRM STORES",
+    detail:
+      "Engineered Centralized Identity & Authentication Platform (OIDC/OAuth2/PKCE) and BIZWAPP CRM schemas.",
+    positionClass: "-top-4 left-1/2 -translate-x-1/2",
+    leaderCoords: { x1: 180, y1: 84, x2: 180, y2: 24 },
+  },
+  {
+    id: "python",
+    name: "Python",
+    shortCode: "PY",
+    accent: "#facc15",
+    experience: "GEN-AI, RAG & FASTAPI",
+    detail:
+      "Built AdAstra, OpsPilot AI, Resume Lens AI, and TBO.COM's Agentic AI reconciliation & RAG knowledge assistant.",
+    positionClass: "top-2 left-0 sm:-left-6",
+    leaderCoords: { x1: 132, y1: 96, x2: 68, y2: 46 },
+  },
+  {
     id: "react",
     name: "React",
     shortCode: "RCT",
@@ -39,8 +61,8 @@ export const STACK_NODES: StackNode[] = [
     experience: "6+ YRS // PRODUCTION UI",
     detail:
       "Contributed to Classic Vacations My Groups UI, TBO Ancillary products, Resume Lens AI, and SAP RSH-EAM SAPUI5/Fiori.",
-    positionClass: "top-6 -left-5 sm:-left-12",
-    leaderCoords: { x1: 112, y1: 102, x2: 40, y2: 68 },
+    positionClass: "top-14 -left-6 sm:-left-16",
+    leaderCoords: { x1: 102, y1: 132, x2: 34, y2: 102 },
   },
   {
     id: "java",
@@ -50,8 +72,8 @@ export const STACK_NODES: StackNode[] = [
     experience: "7+ YRS // ENTERPRISE BACKEND",
     detail:
       "Core backend engineering for Classic Vacations My Groups services and SAP Concur Receipts microservices.",
-    positionClass: "top-1/2 -left-6 sm:-left-14 -translate-y-1/2",
-    leaderCoords: { x1: 92, y1: 180, x2: 24, y2: 180 },
+    positionClass: "top-1/2 -left-7 sm:-left-16 -translate-y-1/2",
+    leaderCoords: { x1: 90, y1: 180, x2: 22, y2: 180 },
   },
   {
     id: "nextjs",
@@ -61,19 +83,19 @@ export const STACK_NODES: StackNode[] = [
     experience: "4+ YRS // SSR & APP ROUTER",
     detail:
       "Owned My Groups Next.js booking platform at Classic Vacations, multi-segment search funnels, and TradeAstra dashboards.",
-    positionClass: "bottom-7 -left-3 sm:-left-10",
-    leaderCoords: { x1: 118, y1: 248, x2: 44, y2: 280 },
+    positionClass: "bottom-14 -left-5 sm:-left-14",
+    leaderCoords: { x1: 102, y1: 228, x2: 36, y2: 258 },
   },
   {
-    id: "mongodb",
-    name: "MongoDB",
-    shortCode: "MDB",
-    accent: "#22c55e",
-    experience: "NOSQL // AUTH & CRM STORES",
+    id: "ragmcp",
+    name: "RAG / MCP",
+    shortCode: "MCP",
+    accent: "#38bdf8",
+    experience: "VECTOR SEARCH & TOOL CALLING",
     detail:
-      "Engineered Centralized Identity & Authentication Platform (OIDC/OAuth2/PKCE) and BIZWAPP CRM schemas.",
-    positionClass: "-top-3 left-1/2 -translate-x-1/2",
-    leaderCoords: { x1: 180, y1: 86, x2: 180, y2: 26 },
+      "Implemented pgvector/ChromaDB RAG pipelines and read-only MCP tool contracts across OpsPilot AI & TBO.COM.",
+    positionClass: "bottom-2 -left-1 sm:-left-6",
+    leaderCoords: { x1: 132, y1: 264, x2: 64, y2: 314 },
   },
   {
     id: "sql",
@@ -83,8 +105,19 @@ export const STACK_NODES: StackNode[] = [
     experience: "POSTGRESQL, PGVECTOR & SQLITE",
     detail:
       "PostgreSQL/pgvector for OpsPilot AI RAG, durable Temporal & paper-trading workers, and AdAstra SQL evidence retrieval.",
-    positionClass: "-bottom-3 left-1/2 -translate-x-1/2",
-    leaderCoords: { x1: 180, y1: 274, x2: 180, y2: 334 },
+    positionClass: "-bottom-4 left-1/2 -translate-x-1/2",
+    leaderCoords: { x1: 180, y1: 276, x2: 180, y2: 336 },
+  },
+  {
+    id: "langgraph",
+    name: "LangGraph",
+    shortCode: "LGR",
+    accent: "#a78bfa",
+    experience: "MULTI-AGENT ORCHESTRATION",
+    detail:
+      "Stateful supervisor routing, typed tools, and human-in-the-loop approval workflows at TBO.COM and OpsPilot AI.",
+    positionClass: "top-2 right-0 sm:-right-6",
+    leaderCoords: { x1: 228, y1: 96, x2: 294, y2: 46 },
   },
   {
     id: "nodejs",
@@ -94,8 +127,8 @@ export const STACK_NODES: StackNode[] = [
     experience: "5+ YRS // EVENT-DRIVEN APIS",
     detail:
       "Built Hotel Offer Orchestrator (Express/Temporal/Redis), TradeAstra paper-trading backend, and BIZWAPP webhooks.",
-    positionClass: "top-5 -right-4 sm:-right-10",
-    leaderCoords: { x1: 246, y1: 98, x2: 316, y2: 64 },
+    positionClass: "top-14 -right-5 sm:-right-14",
+    leaderCoords: { x1: 258, y1: 132, x2: 326, y2: 102 },
   },
   {
     id: "springboot",
@@ -105,8 +138,19 @@ export const STACK_NODES: StackNode[] = [
     experience: "6+ YRS // MICROSERVICES",
     detail:
       "Enhanced Java & Spring Boot services for Classic Vacations (140+ releases) and SAP Concur Receipts microservices.",
-    positionClass: "top-1/2 -right-7 sm:-right-16 -translate-y-1/2",
-    leaderCoords: { x1: 268, y1: 180, x2: 338, y2: 180 },
+    positionClass: "top-1/2 -right-7 sm:-right-18 -translate-y-1/2",
+    leaderCoords: { x1: 270, y1: 180, x2: 338, y2: 180 },
+  },
+  {
+    id: "fastapi",
+    name: "FastAPI",
+    shortCode: "FAPI",
+    accent: "#14b8a6",
+    experience: "PYTHON APIS & PYDANTIC",
+    detail:
+      "High-performance async APIs with Pydantic structured validation powering AdAstra and OpsPilot AI.",
+    positionClass: "bottom-14 -right-5 sm:-right-14",
+    leaderCoords: { x1: 258, y1: 228, x2: 324, y2: 258 },
   },
   {
     id: "aws",
@@ -116,8 +160,8 @@ export const STACK_NODES: StackNode[] = [
     experience: "CLOUD, DOCKER & COST OPT",
     detail:
       "Production cloud infrastructure, CloudWatch logging & retention cost optimization, Docker Compose, and CI/CD gates.",
-    positionClass: "bottom-6 -right-3 sm:-right-8",
-    leaderCoords: { x1: 242, y1: 250, x2: 312, y2: 284 },
+    positionClass: "bottom-2 right-0 sm:-right-6",
+    leaderCoords: { x1: 228, y1: 264, x2: 296, y2: 314 },
   },
 ];
 
@@ -542,11 +586,6 @@ export const EDUCATION = {
       title: "HackerRank Orchestrate",
       detail:
         "AI advertising decision engine (Python, Gemini, SQLite) — passed 73/73 offline tests & 37/37 gold validation cases.",
-    },
-    {
-      title: "GeeksforGeeks Codex Workshop (2026)",
-      detail:
-        "Built TradeAstra market analytics & paper-trading platform with interactive charts & signals.",
     },
   ],
 } as const;
