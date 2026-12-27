@@ -10,11 +10,19 @@ import {
   Mail,
   MessageSquare,
   Send,
+  Square,
   X,
 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import {
+  isGroqConfigured,
+  streamJarvisGroqReply,
+  streamSimulatedText,
+  type GroqHistoryMessage,
+} from "@/lib/groqChatClient";
+import {
   INITIAL_INTAKE_DRAFT,
+  isOpportunityIntent,
   JARVIS_INITIAL_GREETING,
   JARVIS_QUICK_PROMPTS,
   processJarvisTurn,
@@ -33,11 +41,76 @@ interface ChatMessage {
   id: string;
   role: "jarvis" | "user";
   text: string;
+  streaming?: boolean;
   bullets?: string[];
   actions?: JarvisAction[];
   quickChoices?: string[];
   briefPreview?: OpportunityBriefPayload;
   mailtoFallback?: string;
+}
+
+function renderInlineFormatting(line: string) {
+  const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return (
+        <strong key={idx} className="font-semibold text-white">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`")) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-slate-800/90 px-1 py-0.5 font-mono text-[10px] text-sky-300"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function FormattedChatText({ text, streaming }: { text: string; streaming?: boolean }) {
+  const lines = text.split("\n");
+  return (
+    <div className="space-y-1.5">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        const isLast = idx === lines.length - 1;
+        if (!line) return <div key={idx} className="h-1" />;
+
+        const bulletMatch = line.match(/^([-*•]|\d+\.)\s+(.*)$/);
+        if (bulletMatch) {
+          return (
+            <div key={idx} className="flex items-start gap-1.5 text-[11px] text-slate-200">
+              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sky-400" />
+              <span>
+                {renderInlineFormatting(bulletMatch[2])}
+                {streaming && isLast && (
+                  <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-sky-400 align-middle" />
+                )}
+              </span>
+            </div>
+          );
+        }
+
+        return (
+          <p key={idx}>
+            {renderInlineFormatting(line)}
+            {streaming && isLast && (
+              <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-sky-400 align-middle" />
+            )}
+          </p>
+        );
+      })}
+      {!text && streaming && (
+        <span className="inline-block h-3 w-1.5 animate-pulse bg-sky-400 align-middle" />
+      )}
+    </div>
+  );
 }
 
 interface JarvisChatProps {
@@ -146,8 +219,11 @@ export function JarvisChat({
   const [draft, setDraft] = useState<IntakeDraft>(INITIAL_INTAKE_DRAFT);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
   const [bubblePhase, setBubblePhase] = useState<BubblePhase>("logo");
   const endRef = useRef<HTMLDivElement | null>(null);
+  const streamAbortRef = useRef<AbortController | null>(null);
+  const groqLive = isGroqConfigured();
 
   // Cycle: round J.A.R.V.I.S. logo -> flying J.A.R.V.I.S. -> "Ask J.A.R.V.I.S." -> flying back -> logo
   useEffect(() => {
@@ -221,9 +297,18 @@ export function JarvisChat({
     ]);
   };
 
-  const sendMessage = (text: string) => {
+  const stopStreaming = () => {
+    streamAbortRef.current?.abort();
+    streamAbortRef.current = null;
+    setIsStreaming(false);
+    setMessages((prev) =>
+      prev.map((m) => (m.streaming ? { ...m, streaming: false } : m))
+    );
+  };
+
+  const sendMessage = async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || sending) return;
+    if (!trimmed || sending || isStreaming) return;
 
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
@@ -231,26 +316,100 @@ export function JarvisChat({
       text: trimmed,
     };
 
-    const { nextDraft, reply } = processJarvisTurn(trimmed, draft);
-    setDraft(nextDraft);
+    const inOpportunityFlow =
+      draft.stage !== "idle" || isOpportunityIntent(trimmed.toLowerCase());
 
-    const botMsg: ChatMessage = {
-      id: `j-${Date.now() + 1}`,
+    if (inOpportunityFlow) {
+      const { nextDraft, reply } = processJarvisTurn(trimmed, draft);
+      setDraft(nextDraft);
+
+      const botMsg: ChatMessage = {
+        id: `j-${Date.now() + 1}`,
+        role: "jarvis",
+        ...reply,
+      };
+
+      setMessages((prev) => [...prev, userMsg, botMsg]);
+      setInput("");
+
+      // If user typed "send" / "yes" at confirm_send stage, auto-dispatch via SMTP/Resend
+      if (
+        draft.stage === "confirm_send" &&
+        /^(send|yes|confirm|submit|ok|go ahead)\b/i.test(trimmed) &&
+        reply.briefPreview
+      ) {
+        void dispatchBrief(reply.briefPreview);
+      }
+      return;
+    }
+
+    // Technical / Resume / GitHub Q&A -> stream response via Groq LLM (with local streaming fallback)
+    const botId = `j-${Date.now() + 1}`;
+    const placeholderBot: ChatMessage = {
+      id: botId,
       role: "jarvis",
-      ...reply,
+      text: "",
+      streaming: true,
     };
 
-    setMessages((prev) => [...prev, userMsg, botMsg]);
-    setInput("");
+    const history: GroqHistoryMessage[] = [
+      ...messages
+        .filter((m) => m.id !== "init" && m.text.trim().length > 0)
+        .slice(-8)
+        .map((m) => ({
+          role: (m.role === "user" ? "user" : "assistant") as "user" | "assistant",
+          content: m.text,
+        })),
+      { role: "user", content: trimmed },
+    ];
 
-    // If user typed "send" / "yes" at confirm_send stage, auto-dispatch immediately
-    if (
-      draft.stage === "confirm_send" &&
-      /^(send|yes|confirm|submit|ok|go ahead)\b/i.test(trimmed) &&
-      reply.briefPreview
-    ) {
-      void dispatchBrief(reply.briefPreview);
+    setMessages((prev) => [...prev, userMsg, placeholderBot]);
+    setInput("");
+    setIsStreaming(true);
+
+    const controller = new AbortController();
+    streamAbortRef.current = controller;
+
+    const updateBotText = (partial: string) => {
+      setMessages((prev) =>
+        prev.map((m) => (m.id === botId ? { ...m, text: partial } : m))
+      );
+    };
+
+    const groqResult = await streamJarvisGroqReply({
+      history,
+      onToken: updateBotText,
+      signal: controller.signal,
+    });
+
+    if (!groqResult.ok && !controller.signal.aborted) {
+      const { reply } = processJarvisTurn(trimmed, draft);
+      const fallbackCombined = [
+        reply.text,
+        ...(reply.bullets ? reply.bullets.map((b) => `- ${b}`) : []),
+      ].join("\n");
+
+      await streamSimulatedText(fallbackCombined, updateBotText, controller.signal);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === botId
+            ? {
+                ...m,
+                text: fallbackCombined,
+                streaming: false,
+                actions: reply.actions,
+              }
+            : m
+        )
+      );
+    } else {
+      setMessages((prev) =>
+        prev.map((m) => (m.id === botId ? { ...m, streaming: false } : m))
+      );
     }
+
+    streamAbortRef.current = null;
+    setIsStreaming(false);
   };
 
   const handleAction = (type: JarvisActionType) => {
@@ -425,6 +584,11 @@ export function JarvisChat({
                 <div className="flex items-center gap-1.5 font-mono text-xs font-bold tracking-wider text-white">
                   <span>J.A.R.V.I.S. ASSISTANT</span>
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  {groqLive && (
+                    <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-semibold text-sky-300 ring-1 ring-sky-400/40">
+                      GROQ
+                    </span>
+                  )}
                 </div>
                 <p className="text-[11px] text-slate-400">
                   {draft.stage === "idle"
@@ -481,7 +645,7 @@ export function JarvisChat({
                         : "border border-slate-800 bg-slate-900/90 text-slate-200"
                   }`}
                 >
-                  <p>{msg.text}</p>
+                  <FormattedChatText text={msg.text} streaming={msg.streaming} />
 
                   {msg.bullets && msg.bullets.length > 0 && (
                     <ul className="mt-2 space-y-1.5 border-t border-slate-700/60 pt-2">
@@ -626,18 +790,30 @@ export function JarvisChat({
               placeholder={inputPlaceholder}
               className="flex-1 bg-transparent text-xs text-white placeholder-slate-500 focus:outline-none"
             />
-            <button
-              type="submit"
-              disabled={!input.trim() || sending}
-              aria-label="Send message"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/20 text-sky-300 transition-colors hover:bg-sky-500/35 disabled:opacity-40"
-            >
-              {sending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Send className="h-3.5 w-3.5" />
-              )}
-            </button>
+            {isStreaming ? (
+              <button
+                type="button"
+                onClick={stopStreaming}
+                aria-label="Stop generating"
+                title="Stop streaming"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/20 text-rose-300 transition-colors hover:bg-rose-500/35"
+              >
+                <Square className="h-3 w-3 fill-current" />
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!input.trim() || sending}
+                aria-label="Send message"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/20 text-sky-300 transition-colors hover:bg-sky-500/35 disabled:opacity-40"
+              >
+                {sending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Send className="h-3.5 w-3.5" />
+                )}
+              </button>
+            )}
           </form>
         </aside>
       )}

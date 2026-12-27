@@ -30,6 +30,7 @@ jobs:
       - name: Build static export
         env:
           NEXT_PUBLIC_RESEND_ENDPOINT: ${{ secrets.RESEND_ENDPOINT }}
+          NEXT_PUBLIC_GROQ_ENDPOINT: ${{ secrets.GROQ_ENDPOINT }}
         run: npm run build
       - name: Setup Pages
         uses: actions/configure-pages@v5

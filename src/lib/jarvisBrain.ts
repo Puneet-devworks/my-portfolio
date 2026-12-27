@@ -102,7 +102,7 @@ function parseNameAndEmail(input: string): { name: string; email: string } | nul
   return { name, email };
 }
 
-function isOpportunityIntent(q: string): boolean {
+export function isOpportunityIntent(q: string): boolean {
   return /\b(hire|hiring|opportunity|opportunities|discuss a work|work together|role|job|open|available|availability|connect|collaborat|consult|freelance|align|recruit|interview|project inquiry|build for me|looking for)\b/.test(
     q
   );
