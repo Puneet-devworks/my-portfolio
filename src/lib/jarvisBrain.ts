@@ -103,8 +103,19 @@ function parseNameAndEmail(input: string): { name: string; email: string } | nul
 }
 
 export function isOpportunityIntent(q: string): boolean {
-  return /\b(hire|hiring|opportunity|opportunities|discuss a work|work together|role|job|open|available|availability|connect|collaborat|consult|freelance|align|recruit|interview|project inquiry|build for me|looking for)\b/.test(
-    q
+  const lower = q.trim().toLowerCase();
+  // Questions like "Why should I hire Puneet?" should be answered first via Groq, not hijacked into intake
+  if (/^(why|what|how|who|when|where|should i|can puneet|does puneet|is puneet|tell me)\b/.test(lower)) {
+    return false;
+  }
+  return /\b(discuss a work|work opportunity|work opportunities|work together|looking to hire|want to hire|hire puneet for|send a brief|project inquiry|build for me|schedule an interview)\b/.test(
+    lower
+  );
+}
+
+export function isHiringOrRoleQuestion(q: string): boolean {
+  return /\b(hire|hiring|opportunity|opportunities|role|job|available|availability|collaborat|consult|freelance|recruit|interview)\b/.test(
+    q.toLowerCase()
   );
 }
 

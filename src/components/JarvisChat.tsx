@@ -22,6 +22,7 @@ import {
 } from "@/lib/groqChatClient";
 import {
   INITIAL_INTAKE_DRAFT,
+  isHiringOrRoleQuestion,
   isOpportunityIntent,
   JARVIS_INITIAL_GREETING,
   JARVIS_QUICK_PROMPTS,
@@ -403,8 +404,26 @@ export function JarvisChat({
         )
       );
     } else {
+      const shouldAppendIntakeOffer = isHiringOrRoleQuestion(trimmed);
       setMessages((prev) =>
-        prev.map((m) => (m.id === botId ? { ...m, streaming: false } : m))
+        prev.map((m) => {
+          if (m.id !== botId) return m;
+          const appendedText =
+            shouldAppendIntakeOffer && !m.text.toLowerCase().includes("discuss a work opportunity")
+              ? `${m.text}\n\nIf you'd like to explore an aligned role or project, click **Discuss a Work Opportunity** below and I'll take notes and send a structured brief directly to Puneet.`
+              : m.text;
+          return {
+            ...m,
+            text: appendedText,
+            streaming: false,
+            actions: shouldAppendIntakeOffer
+              ? [
+                  { label: "Discuss a Work Opportunity", type: "start-intake" },
+                  { label: "Download Resume", type: "download-resume" },
+                ]
+              : m.actions,
+          };
+        })
       );
     }
 
